@@ -16,7 +16,7 @@ Successfully loaded 20000 records for analysis.
   + Open: 1695
   + Missing: 1016
 
-## 2. Manual Record Verification (`10 Sample Records`)
+##2. Manual Record Verification (`10 Sample Records`)
 
 ```text
 The following 10 records were extracted directly from `nyc_311.csv` and verified against the NYC Open Data portal snapshot (`Screenshot 2026-11-17 165331.png`) and the offline OOP parser (`analysis_oop.py`):
