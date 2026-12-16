@@ -1,9 +1,6 @@
 #Data Verification & Cross-Check Report
 
 ## 1. Offline CLI Execution Output (`analysis_oop.py`)
-Running the OOP analysis pipeline on the local 20,000-record dataset (`nyc_311.csv`, October 2026 slice) produced the following verification log:
-## 2. Manual Record Verification (`10 Sample Records`)
-```text
 Successfully loaded 20000 records for analysis.
 
 === DATA QUALITY REPORT ===
@@ -15,6 +12,11 @@ Successfully loaded 20000 records for analysis.
   + Closed: 17289
   + Open: 1695
   + Missing: 1016
+Running the OOP analysis pipeline on the local 20,000-record dataset (`nyc_311.csv`, October 2026 slice) produced the following verification log:
+## 2. Manual Record Verification (`10 Sample Records`)
+## 3. Aggregate Cross-Checks
+```text
+
 
 ## 2. Manual Record Verification (`10 Sample Records`)
 ```text
