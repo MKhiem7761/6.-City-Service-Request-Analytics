@@ -2,7 +2,7 @@
 
 ## 1. Offline CLI Execution Output (`analysis_oop.py`)
 Running the OOP analysis pipeline on the local 20,000-record dataset (`nyc_311.csv`, October 2026 slice) produced the following verification log:
-
+## 2. Manual Record Verification (`10 Sample Records`)
 ```text
 Successfully loaded 20000 records for analysis.
 
@@ -16,8 +16,7 @@ Successfully loaded 20000 records for analysis.
   + Open: 1695
   + Missing: 1016
 
-##2. Manual Record Verification (`10 Sample Records`)
-
+## 2. Manual Record Verification (`10 Sample Records`)
 ```text
 The following 10 records were extracted directly from `nyc_311.csv` and verified against the NYC Open Data portal snapshot (`Screenshot 2026-11-17 165331.png`) and the offline OOP parser (`analysis_oop.py`):
 
