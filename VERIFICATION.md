@@ -17,7 +17,7 @@ Successfully loaded 20000 records for analysis.
   + Missing: 1016
 
 ## 2. Manual Record Verification (`10 Sample Records`)
-
+```text
 The following 10 records were extracted directly from `nyc_311.csv` and verified against the NYC Open Data portal snapshot (`Screenshot 2026-11-17 165331.png`) and the offline OOP parser (`analysis_oop.py`):
 
 - **Record 01 (`70956912`):** Created `10/31/2026 11:44:55 PM`, Closed `11/01/2026 12:29:18 AM` | Agency `NYPD` | Complaint `Noise - Residential` | Status `Closed` -> `closed` | Closure time: `0.74 hrs` (`44m 23s`) — Verified against portal snapshot.
