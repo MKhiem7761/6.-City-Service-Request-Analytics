@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. City Service Request Analytics - Key Summary</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --accent: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    nav a {
+      text-decoration: none;
+      font-size: 0.9rem;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    nav a:hover {
+      filter: brightness(0.96);
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    .highlight {
+      background: #fef9c3;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    a.external {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>6. City Service Request Analytics</h1>
+      <p class="subtitle">Key takeaways: Dataset, Setup &amp; Scope, Functional Requirements, Outputs &amp; Validation, and Team Split.</p>
+      <nav aria-label="Quick navigation">
+        <a href="#overview">Overview &amp; Dataset</a>
+        <a href="#setup">Setup &amp; Scope</a>
+        <a href="#requirements">Functional Requirements</a>
+        <a href="#outputs">Outputs &amp; Validation</a>
+        <a href="#team">Team Split</a>
+      </nav>
+    </header>
+
+    <section id="overview">
+      <h2>1. Project Description &amp; Dataset</h2>
+      <ul>
+        <li><strong>Goal:</strong> Analyze real municipal service-request data and build an offline dashboard explaining request types, handling agencies, and closure-time variations.</li>
+        <li><strong>Dataset / source:</strong> NYC 311 Service Requests (2020 to Present). Filter to a defined date window (e.g., one month) and optionally one borough before exporting; <span class="highlight">do not download the entire multi-million-row dataset</span> unless the team has the resources.</li>
+        <li><strong>Official sources:</strong>
+          <a class="external" href="https://data.cityofnewyork.us/" target="_blank" rel="noopener noreferrer">NYC Open Data - 311 Service Requests</a> |
+          <a class="external" href="https://catalog.data.gov/" target="_blank" rel="noopener noreferrer">Data.gov catalog record</a>
+        </li>
+      </ul>
+    </section>
+
+    <section id="setup">
+      <h2>2. Required Setup &amp; Programming Scope</h2>
+      <ul>
+        <li><strong>Required setup:</strong> Python 3.11+, NumPy, Matplotlib. Filter/export CSV on the Open Data portal; <span class="highlight">final analysis must run offline</span>.</li>
+        <li><strong>Programming scope:</strong> CSV I/O, date parsing, dictionaries, functions, filtering/sorting, NumPy, Matplotlib, and OOP for request records and reports.</li>
+      </ul>
+    </section>
+
+    <section id="requirements">
+      <h2>3. Minimum Functional Requirements</h2>
+      <ul>
+        <li>Document the exact portal filters used to create the team dataset.</li>
+        <li>Count and rank requests by problem/complaint type and responding agency.</li>
+        <li>Compute closure-time statistics only when both created and closed timestamps are valid.</li>
+        <li>Compare at least two boroughs, agencies, or time periods if included in the selected data.</li>
+        <li>Report open, closed, and missing-status records separately.</li>
+        <li>Identify duplicate IDs or malformed timestamps and include them in a quality report.</li>
+        <li>Support command-line filtering by a configurable problem type or agency.</li>
+      </ul>
+    </section>
+
+    <section id="outputs">
+      <h2>4. Required Outputs &amp; Validation</h2>
+      <ul>
+        <li>Summary report, CSV exports, and <span class="highlight">at least four plots</span>.</li>
+        <li>Dataset-provenance screenshot or saved filter description plus <code>DATA_SOURCE.md</code>.</li>
+        <li><span class="highlight">At least ten manually verified request records</span> and <span class="highlight">two aggregate cross-checks</span>.</li>
+      </ul>
+    </section>
+
+    <section id="team">
+      <h2>5. Suggested Team Split</h2>
+      <ul>
+        <li>Portal/data setup</li>
+        <li>Parser/indexing</li>
+        <li>Analytics/plots</li>
+        <li>Validation/documentation</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
+```[cite: 1]
+
+Would you like a version of this HTML page that **reads `nyc_311.csv` directly in the browser** or **matches a specific section of your project**?
