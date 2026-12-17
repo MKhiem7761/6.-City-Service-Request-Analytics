@@ -1,0 +1,199 @@
+category,name,count
+complaint_type,Illegal Parking,59687
+complaint_type,Noise - Residential,35326
+complaint_type,HEAT/HOT WATER,26445
+complaint_type,Blocked Driveway,17435
+complaint_type,Noise - Street/Sidewalk,16792
+complaint_type,UNSANITARY CONDITION,14344
+complaint_type,Street Condition,7506
+complaint_type,Noise,7215
+complaint_type,PLUMBING,7143
+complaint_type,Noise - Commercial,6734
+complaint_type,PAINT/PLASTER,6600
+complaint_type,Abandoned Vehicle,6451
+complaint_type,Dirty Condition,6087
+complaint_type,DOOR/WINDOW,5323
+complaint_type,Water Maintenance,5217
+complaint_type,Noise - Vehicle,4954
+complaint_type,Street Light Condition,4932
+complaint_type,GENERAL,4894
+complaint_type,WATER LEAK,4656
+complaint_type,Homeless Person Assistance,4104
+complaint_type,Encampment,3997
+complaint_type,General Construction/Plumbing,3749
+complaint_type,Illegal Dumping,3736
+complaint_type,Traffic Signal Condition,3630
+complaint_type,ELECTRIC,3396
+complaint_type,Missed Collection,3189
+complaint_type,Derelict Vehicles,3086
+complaint_type,FLOORING/STAIRS,2961
+complaint_type,Traffic,2756
+complaint_type,Rodent,2723
+complaint_type,APPLIANCE,2703
+complaint_type,Sidewalk Condition,2646
+complaint_type,Maintenance or Facility,2427
+complaint_type,Damaged Tree,2421
+complaint_type,Vendor Enforcement,2350
+complaint_type,Non-Emergency Police Matter,2144
+complaint_type,Sewer Maintenance,2096
+complaint_type,Consumer Complaint,2081
+complaint_type,Overgrown Tree/Branches,2007
+complaint_type,Obstruction,1876
+complaint_type,Building/Use,1814
+complaint_type,For Hire Vehicle Complaint,1765
+complaint_type,Elevator,1624
+complaint_type,Graffiti,1500
+complaint_type,SAFETY,1488
+complaint_type,Lead,1408
+complaint_type,Food Establishment,1355
+complaint_type,Dead Animal,1291
+complaint_type,Panhandling,1285
+complaint_type,Residential Disposal Complaint,1205
+complaint_type,Animal-Abuse,1134
+complaint_type,Air Quality,1083
+complaint_type,Root/Sewer/Sidewalk Condition,1042
+complaint_type,Street Sweeping Complaint,1038
+complaint_type,Indoor Air Quality,966
+complaint_type,Taxi Complaint,933
+complaint_type,Dead/Dying Tree,845
+complaint_type,Noise - Park,807
+complaint_type,Curb Condition,779
+complaint_type,Smoking or Vaping,654
+complaint_type,Drug Activity,600
+complaint_type,Lost Property,586
+complaint_type,Real Time Enforcement,559
+complaint_type,Illegal Tree Damage,549
+complaint_type,Noise - Helicopter,526
+complaint_type,Illegal Posting,523
+complaint_type,Street Sign - Damaged,499
+complaint_type,Cannabis Retailer,474
+complaint_type,Drinking,473
+complaint_type,Animal in a Park,471
+complaint_type,Emergency Response Team (ERT),445
+complaint_type,Highway Condition,438
+complaint_type,Special Projects Inspection Team (SPIT),371
+complaint_type,Violation of Park Rules,362
+complaint_type,Litter Basket Request,359
+complaint_type,Street Sign - Missing,356
+complaint_type,Boilers,343
+complaint_type,Street Sign - Dangling,327
+complaint_type,Plumbing,319
+complaint_type,Outdoor Dining,308
+complaint_type,Food Poisoning,296
+complaint_type,Sanitation Worker or Vehicle Complaint,295
+complaint_type,Broken Parking Meter,291
+complaint_type,Mobile Food Vendor,280
+complaint_type,Water Conservation,261
+complaint_type,Hazardous Material,242
+complaint_type,Unsanitary Animal Pvt Property,239
+complaint_type,ELEVATOR,202
+complaint_type,Bike/Roller/Skate,197
+complaint_type,Abandoned Bike,195
+complaint_type,Unleashed Dog,193
+complaint_type,Electrical,182
+complaint_type,Commercial Disposal Complaint,179
+complaint_type,Unsanitary Pigeon Condition,172
+complaint_type,Day Care,170
+complaint_type,Litter Basket Complaint,163
+complaint_type,Dumpster Complaint,162
+complaint_type,Urinating in Public,161
+complaint_type,Industrial Waste,157
+complaint_type,Lot Condition,132
+complaint_type,Illegal Fireworks,131
+complaint_type,Bus Stop Shelter Complaint,128
+complaint_type,Water Quality,126
+complaint_type,OUTSIDE BUILDING,126
+complaint_type,Noise - House of Worship,117
+complaint_type,Standing Water,113
+complaint_type,Construction Lead Dust,104
+complaint_type,Taxi Report,94
+complaint_type,New Tree Request,86
+complaint_type,Indoor Sewage,81
+complaint_type,Illegal Animal Kept as Pet,80
+complaint_type,Harboring Bees/Wasps,77
+complaint_type,Bike Rack,76
+complaint_type,Wood Pile Remaining,76
+complaint_type,Investigations and Discipline (IAD),71
+complaint_type,For Hire Vehicle Report,71
+complaint_type,BEST/Site Safety,63
+complaint_type,Asbestos,60
+complaint_type,Waste Water Treatment Plant,56
+complaint_type,Non-Residential Heat,51
+complaint_type,E-Scooter,48
+complaint_type,Beach/Pool/Sauna Complaint,46
+complaint_type,Ferry Inquiry,45
+complaint_type,Uprooted Stump,37
+complaint_type,AHV Inspection Unit,37
+complaint_type,Drinking Water,36
+complaint_type,Green Infrastructure,36
+complaint_type,Bus Stop Shelter Placement,33
+complaint_type,Disorderly Youth,29
+complaint_type,Mold,28
+complaint_type,Bridge Condition,28
+complaint_type,LinkNYC,27
+complaint_type,Mosquitoes,26
+complaint_type,Green Taxi Complaint,26
+complaint_type,Animal Facility - No Permit,22
+complaint_type,Tattooing,18
+complaint_type,Pet Sale,17
+complaint_type,Ferry Complaint,17
+complaint_type,Illegal Animal Sold,16
+complaint_type,Tobacco or Non-Tobacco Sale,15
+complaint_type,Bench,15
+complaint_type,Taxi Compliment,13
+complaint_type,Scaffold Safety,13
+complaint_type,Posting Advertisement,13
+complaint_type,Special Operations,11
+complaint_type,Highway Sign - Missing,10
+complaint_type,Highway Sign - Damaged,10
+complaint_type,Recycling Basket Complaint,8
+complaint_type,Poison Ivy,8
+complaint_type,Municipal Parking Facility,7
+complaint_type,Cranes and Derricks,7
+complaint_type,Public Toilet,6
+complaint_type,Cooling Tower,5
+complaint_type,Borough Office,5
+complaint_type,Unsanitary Animal Facility,5
+complaint_type,Special Natural Area District (SNAD),5
+complaint_type,Found Property,4
+complaint_type,Incorrect Data,3
+complaint_type,Building Drinking Water Tank,3
+complaint_type,X-Ray Machine/Equipment,3
+complaint_type,Green Taxi Report,3
+complaint_type,Building Marshal's Office,2
+complaint_type,Institution Disposal Complaint,2
+complaint_type,Wayfinding,2
+complaint_type,Lifeguard,2
+complaint_type,Dry Weather Discharge,1
+complaint_type,Tunnel Condition,1
+complaint_type,Dept of Investigations,1
+complaint_type,DSNY Internal,1
+complaint_type,FHV Licensee Complaint,1
+complaint_type,Taxi Licensee Complaint,1
+complaint_type,DEP Street Condition,1
+agency,NYPD,157318
+agency,HPD,80281
+agency,DSNY,27356
+agency,DOT,22071
+agency,DEP,17898
+agency,DPR,10323
+agency,DOB,9621
+agency,DHS,8101
+agency,DOHMH,7864
+agency,TLC,3497
+agency,DCWP,2081
+agency,EDC,526
+agency,OOS,474
+agency,OTI,27
+borough,BROOKLYN,113674
+borough,QUEENS,80221
+borough,MANHATTAN,75220
+borough,BRONX,65298
+borough,STATEN ISLAND,12623
+borough,Unspecified,402
+status,closed,310776
+status,open,19273
+status,other:in progress,15955
+status,other:assigned,1289
+status,other:pending,119
+status,other:unspecified,26
