@@ -1,95 +1,130 @@
-import csv
-from datetime import datetime
 import os
+from analysis_oop import ServiceReportManager, parse_cli_args
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Automatically detect the directory containing the current code file
-script_dir = os.path.dirname(os.path.abspath(__file__))
-csv_file = os.path.join(script_dir, "nyc_311.csv")
 
-complaint_counts = {}
-agency_counts = {}
-closure_times = []
+def generate_plots(manager: ServiceReportManager, output_dir: str):
+  top_c_items = manager.complaint_counts.most_common(5)
+  top_a_items = manager.agency_counts.most_common(5)
+  top_b_items = manager.borough_counts.most_common(5)
+  arr_times = (
+      np.array(manager.valid_closure_hours, dtype=float)
+      if manager.valid_closure_hours
+      else np.array([], dtype=float)
+  )
 
-with open(csv_file, mode="r", encoding="utf-8-sig") as f:
-    reader = csv.DictReader(f)
-    for row in reader:
-        # 1. Count by complaint type and agency
-        c_type = (
-            row.get("Problem (formerly Complaint Type)", "")
-            or row.get("Complaint Type", "Unknown")
-        )
-        agency = row.get("Agency", "Unknown")
+  # 1. Top 5 Complaint Types
+  if top_c_items:
+    labels_c, vals_c = zip(*top_c_items)
+    plt.figure(figsize=(10, 5))
+    plt.barh(labels_c[::-1], vals_c[::-1], color="skyblue")
+    plt.title("Top 5 Complaint Types")
+    plt.xlabel("Number of Requests")
+    plt.xlim(0, max(vals_c) * 1.12)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "plot_top_complaints.png"), dpi=200)
+    plt.close()
 
-        complaint_counts[c_type] = complaint_counts.get(c_type, 0) + 1
-        agency_counts[agency] = agency_counts.get(agency, 0) + 1
+  # 2. Top 5 Responding Agencies
+  if top_a_items:
+    labels_a, vals_a = zip(*top_a_items)
+    plt.figure(figsize=(8, 5))
+    plt.bar(labels_a, vals_a, color="salmon")
+    plt.title("Top 5 Responding Agencies")
+    plt.ylabel("Number of Requests")
+    plt.xticks(rotation=15)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "plot_top_agencies.png"), dpi=200)
+    plt.close()
 
-        # 2. Calculate closure time if both valid Created and Closed Dates exist
-        created_str = row.get("Created Date", "").strip()
-        closed_str = row.get("Closed Date", "").strip()
+  # 3. Closure Time Distribution (Histogram)
+  if arr_times.size > 0:
+    plt.figure(figsize=(9, 5))
+    plt.hist(
+        np.clip(arr_times, 0, 200),
+        bins=30,
+        color="lightgreen",
+        edgecolor="black",
+    )
+    plt.title("Closure Time Distribution (Hours)")
+    plt.xlabel("Hours (capped at 200h)")
+    plt.ylabel("Number of Requests")
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "plot_closure_time.png"), dpi=200)
+    plt.close()
 
-        if created_str and closed_str:
-            for fmt in (
-                "%m/%d/%Y %I:%M:%S %p",
-                "%Y-%m-%d %H:%M:%S",
-                "%m/%d/%Y %H:%M:%S",
-            ):
-                try:
-                    c_dt = datetime.strptime(created_str, fmt)
-                    cl_dt = datetime.strptime(closed_str, fmt)
-                    diff_hours = (cl_dt - c_dt).total_seconds() / 3600.0
-                    if diff_hours >= 0:  # Filter out implausible negative values
-                        closure_times.append(diff_hours)
-                    break
-                except ValueError:
-                    continue
+  # 4. Requests by Borough (Comparison across boroughs)
+  if top_b_items:
+    labels_b, vals_b = zip(*top_b_items)
+    plt.figure(figsize=(8, 5))
+    plt.bar(labels_b, vals_b, color="mediumpurple")
+    plt.title("Requests by Borough")
+    plt.ylabel("Number of Requests")
+    plt.xticks(rotation=15)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "plot_by_borough.png"), dpi=200)
+    plt.close()
 
-# Use NumPy to compute closure time statistics
-if closure_times:
-    arr_times = np.array(closure_times)
-    print("\n=== CLOSURE TIME STATISTICS (HOURS) ===")
-    print(f"Mean time: {np.mean(arr_times):.2f} hours")
-    print(f"Median time: {np.median(arr_times):.2f} hours")
-    print(f"Min: {np.min(arr_times):.2f} | Max: {np.max(arr_times):.2f} hours")
+  # Combined 2x2 overview figure
+  fig, axs = plt.subplots(2, 2, figsize=(14, 10))
 
-# Sort top 5 most common complaint types
-sorted_complaints = sorted(
-    complaint_counts.items(), key=lambda x: x[1], reverse=True
-)[:5]
-top_c, top_v = zip(*sorted_complaints)
+  if top_c_items:
+    labels_c, vals_c = zip(*top_c_items)
+    axs[0, 0].barh(labels_c[::-1], vals_c[::-1], color="skyblue")
+    axs[0, 0].set_title("Top 5 Complaint Types")
+    axs[0, 0].set_xlabel("Number of Requests")
+    axs[0, 0].set_xlim(0, max(vals_c) * 1.12)
 
-# Sort top 5 agencies with the most requests
-sorted_agencies = sorted(agency_counts.items(), key=lambda x: x[1], reverse=True)[:5]
-top_a, top_av = zip(*sorted_agencies)
+  if top_a_items:
+    labels_a, vals_a = zip(*top_a_items)
+    axs[0, 1].bar(labels_a, vals_a, color="salmon")
+    axs[0, 1].set_title("Top 5 Responding Agencies")
+    axs[0, 1].set_ylabel("Number of Requests")
+    axs[0, 1].tick_params(axis="x", rotation=15)
 
-# === PLOT 4 CHARTS (Assignment requirement) ===
-fig, axs = plt.subplots(2, 2, figsize=(14, 10))
-
-# Chart 1: Top 5 complaint types
-axs[0, 0].barh(top_c[::-1], top_v[::-1], color="skyblue")
-axs[0, 0].set_title("Top 5 Complaint Types")
-axs[0, 0].set_xlabel("Number of Requests")
-
-# Chart 2: Top 5 responding agencies
-axs[0, 1].bar(top_a, top_av, color="salmon")
-axs[0, 1].set_title("Top 5 Responding Agencies")
-axs[0, 1].tick_params(axis="x", rotation=15)
-
-# Chart 3: Closure time distribution (Histogram)
-if closure_times:
+  if arr_times.size > 0:
     axs[1, 0].hist(
-        np.clip(arr_times, 0, 200), bins=30, color="lightgreen", edgecolor="black"
+        np.clip(arr_times, 0, 200),
+        bins=30,
+        color="lightgreen",
+        edgecolor="black",
     )
     axs[1, 0].set_title("Closure Time Distribution (Hours)")
     axs[1, 0].set_xlabel("Hours (capped at 200h)")
+    axs[1, 0].set_ylabel("Number of Requests")
 
-# Chart 4: Secondary distribution / trend line
-axs[1, 1].plot(top_av, marker="o", color="purple", linewidth=2)
-axs[1, 1].set_title("Agency Trend Line")
-axs[1, 1].grid(True)
+  if top_b_items:
+    labels_b, vals_b = zip(*top_b_items)
+    axs[1, 1].bar(labels_b, vals_b, color="mediumpurple")
+    axs[1, 1].set_title("Requests by Borough")
+    axs[1, 1].set_ylabel("Number of Requests")
+    axs[1, 1].tick_params(axis="x", rotation=15)
 
-plt.tight_layout()
-plt.savefig("nyc_311_analysis_plots.png")
+  plt.tight_layout(pad=2.5)
+  plt.savefig(os.path.join(output_dir, "nyc_311_analysis_plots.png"), dpi=200)
+  plt.close(fig)
+  print("Saved 4 individual PNG charts + nyc_311_analysis_plots.png.")
+
+
+def main():
+  args = parse_cli_args()
+  script_dir = os.path.dirname(os.path.abspath(__file__))
+  csv_file = os.path.join(script_dir, "nyc_311.csv")
+
+  manager = ServiceReportManager(csv_file)
+  manager.load_data(
+      limit=args.limit,
+      complaint_filter=args.complaint_type,
+      agency_filter=args.agency,
+  )
+  manager.generate_quality_report()
+  manager.generate_analytics_summary()
+  manager.export_csvs(script_dir)
+  generate_plots(manager, script_dir)
+
+
+if __name__ == "__main__":
+  main()
 print("\nSuccessfully plotted and saved 4 charts to file: nyc_311_analysis_plots.png")
 plt.show()
