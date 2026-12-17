@@ -74,6 +74,11 @@
       display: block;
       border-radius: 6px;
     }
+    .chart-caption {
+      margin: 8px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
     ul { margin: 8px 0 0; padding-left: 20px; }
     li { margin-bottom: 6px; }
     a { color: var(--accent); }
@@ -102,6 +107,14 @@
           <div class="value">19,273</div>
         </div>
         <div class="kpi">
+          <div class="label">Other Statuses</div>
+          <div class="value">17,389</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Closure Median Time</div>
+          <div class="value">5.44h</div>
+        </div>
+        <div class="kpi">
           <div class="label">Closure P90 Time</div>
           <div class="value">217.78h</div>
         </div>
@@ -113,15 +126,19 @@
       <div class="charts-grid">
         <div class="chart-card">
           <img src="plot_top_complaints.png" alt="Top 5 Complaint Types" />
+          <p class="chart-caption">Top 5 Complaint Types (<code>plot_top_complaints.png</code>)</p>
         </div>
         <div class="chart-card">
           <img src="plot_top_agencies.png" alt="Top 5 Responding Agencies" />
+          <p class="chart-caption">Top 5 Responding Agencies (<code>plot_top_agencies.png</code>)</p>
         </div>
         <div class="chart-card">
           <img src="plot_closure_time.png" alt="Closure Time Distribution" />
+          <p class="chart-caption">Closure Time Distribution (<code>plot_closure_time.png</code>)</p>
         </div>
         <div class="chart-card">
           <img src="plot_by_borough.png" alt="Requests by Borough" />
+          <p class="chart-caption">Requests by Borough (<code>plot_by_borough.png</code>)</p>
         </div>
       </div>
     </section>
@@ -130,6 +147,8 @@
       <h2>3. Data Quality, Validation &amp; Artifacts</h2>
       <ul>
         <li><strong>Duplicate IDs:</strong> 0 · <strong>Malformed timestamps:</strong> 0 · <strong>Negative closure durations:</strong> 313 (isolated from valid closure statistics).</li>
+        <li><strong>Status Breakdown:</strong> Closed (310,776), Open (19,273), In Progress (15,955), Assigned (1,289), Pending (119), Unspecified (26) · Cross-check: 347,438 == 347,438.</li>
+        <li><strong>Closure Time Stats (315,015 valid pairs):</strong> Mean 65.16h · Median 5.44h · P90 217.78h · Min 0.00h · Max 1,064.52h.</li>
         <li><strong>Exported CSVs:</strong> <code>summary_metrics.csv</code> and <code>data_quality_issues.csv</code>.</li>
         <li><strong>Documentation:</strong> <a href="README.md">README.md</a>, <a href="DATA_SOURCE.md">DATA_SOURCE.md</a>, and <a href="VERIFICATION.md">VERIFICATION.md</a>.</li>
       </ul>
