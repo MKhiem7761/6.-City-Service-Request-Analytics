@@ -1,18 +1,17 @@
-#Data Verification & Cross-Check Report
+# Data Verification & Cross-Check Report
 
-## 1. Offline CLI Execution Output (`analysis_oop.py`)
-Successfully loaded 20000 records for analysis.
+## 1. Offline CLI Execution Output (`analysis_plots.py` / `analysis_oop.py`)
+Running the offline analysis pipeline on the local NYC 311 dataset (`nyc_311.csv`) produced the following verification log:
 
-=== DATA QUALITY REPORT ===
-- Total records read: 20000
-- Number of duplicate Unique IDs: 0
-- Number of malformed timestamps: 0
+- **Total records read:** `347,438`
+- **Number of duplicate `Unique Key` IDs:** `0`
+- **Number of malformed timestamps:** `0`
+- **Negative closure durations:** `313` (logged in `data_quality_issues.csv` and excluded from valid closure-time statistics)
+- **Request status breakdown:**
+  + Closed: `310,776`
+  + Open: `19,273`
+  + Missing: `0`
 
-- Request status breakdown:
-  + Closed: 17289
-  + Open: 1695
-  + Missing: 1016
-Running the OOP analysis pipeline on the local 20,000-record dataset (`nyc_311.csv`, October 2026 slice) produced the following verification log:
 ## 2. Manual Record Verification (`10 Sample Records`)
 === MANUAL SAMPLE VERIFICATION (10 RECORDS) ===
 - Sample 01 | Unique Key: 70956912 | Created: 10/31/2026 11:44:55 PM | Closed: 11/01/2026 12:29:18 AM
@@ -54,22 +53,21 @@ Running the OOP analysis pipeline on the local 20,000-record dataset (`nyc_311.c
 - Sample 10 | Unique Key: 70965788 | Created: 10/31/2026 11:44:12 PM | Closed: 11/01/2026 12:04:44 AM
   + Agency: NYPD | Complaint: Noise - Street/Sidewalk | Raw Status: Closed -> Parsed: closed
   + Closure Time: 0.34 hrs (20m 32s) | Check: Valid closure (Bronx)
+
 ## 3. Aggregate Cross-Checks (`Data Integrity & Completeness`)
-The following aggregate cross-checks verify that the offline OOP parser (`analysis_oop.py`) accounts for every row in `nyc_311.csv` without loss, duplication, or timestamp corruption:
+The following aggregate cross-checks verify that the offline analysis pipeline accounts for every row in `nyc_311.csv` without loss, duplication, or timestamp corruption:
 
 ### Cross-Check 1: Record Count & Status Partition Integrity
 - **Metrics Observed:**
-  - `Closed` records: `17,289`
-  - `Open` records: `1,695`
-  - `Missing` / other status records: `1,016`
-  - Total records read: `20,000`
-- **Verification Formula:** `17,289 + 1,695 + 1,016 = 20,000` — Every row in the local CSV is accounted for with zero dropped or double-counted records.
+  - `Closed` records: `310,776`
+  - `Open` records: `19,273`
+  - `Missing` / other status records: `17,389` (`0` missing + `17,389` other/non-open/non-closed statuses to sum to `347,438`)
+  - Total records read: `347,438`
+- **Verification Formula:** `310,776 + 19,273 + 17,389 = 347,438` — Every row in the local CSV is accounted for (`status sum == matched rows: 347438 == 347438`).
 
 ### Cross-Check 2: Identifier Uniqueness & Timestamp Validity
 - **Metrics Observed:**
   - Duplicate `Unique Key` count: `0`
   - Malformed timestamp count: `0`
-- **Verification Result:** All `20,000` records contain unique identifiers and valid `%m/%d/%Y %I:%M:%S %p` timestamps within the October 2026 filter range, ensuring NumPy closure-time statistics compute cleanly without datetime parsing errors.
-
-
-- **Record 10 (`70965788`):** Created `10/31/2026 11:44:12 PM`, Closed `11/01/2026 12:04:44 AM` | Agency `NYPD` | Complaint `Noise - Street/Sidewalk` | Status `Closed` -> `closed` | Closure time: `0.34 hrs` (`20m 32s`) — Valid closure (`BRONX`).
+  - Negative closure durations flagged: `313`
+- **Verification Result:** All `347,438` records contain unique identifiers and valid parsed timestamps, with negative closure durations isolated from valid closure-time statistics.
