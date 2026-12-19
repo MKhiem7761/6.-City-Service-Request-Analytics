@@ -1,3 +1,807 @@
+
+Thư viện
+Đã lên lịch
+Tuỳ chỉnh
+
+Hiện thêm
+Sổ ghi chú mới
+Dự án NYC 311
+Thông báo nộp báo cáo
+Đánh giá bài làm
+Cách xóa Threads
+Căn giữa bảng văn bản
+Giải thích bình luận
+IELTS Essay Review
+Tạo trang HTML
+Pipeline Phân tích NYC
+Lỗi Không Thấy Code
+Lỗi Tectonic LaTeX
+Hướng dẫn bài tập
+Lỗi in ấn
+IELTS Essay Assessment
+Kiểm Tra Code
+Hỗ trợ tin nhắn
+Hướng Dẫn Demo Sản Phẩm
+Nghệ thuật vật tay
+Thêm học vấn Facebook
+Hướng Dẫn Đồ Án CS
+Dịch thông báo nghỉ học
+Dọn dẹp ổ C
+Dịch slide thị giác máy tính
+Quy đổi điểm IELTS
+Nhận xét đoạn văn
+Python Tally and Winner
+Trò chuyện với Gemini
+Ảnh bị cắt ngay trước dòng lỗi cuối cùng nên chưa thấy chính xác là FileNotFoundError, ValueError hay lỗi gì. Tuy nhiên traceback đang dừng ở manager.load_data(...) được gọi từ main() trong analysis_plots.py.   
+image_a3395d.png
+
+Cách xem dòng lỗi đầy đủ
+Chạy trực tiếp trong PowerShell (nhớ đúng thư mục csr và Python của VS Code):
+
+PowerShell
+Set-Location "c:\Users\nguye\OneDrive\Máy tính\csr"
+& "C:\Users\nguye\AppData\Local\Programs\Microsoft VS Code\..\Python\Python314\python.exe" .\analysis_plots.py --input ".\NYC_311.csv" --output-dir outputs
+Hoặc dùng lệnh gọn hơn (nếu python đã trỏ đúng môi trường):
+
+PowerShell
+Set-Location "c:\Users\nguye\OneDrive\Máy tính\csr"
+python .\analysis_plots.py --input ".\NYC_311.csv" --output-dir outputs
+Các nguyên nhân hay gặp nhất ở load_data
+Sai đường dẫn/tên file CSV: Không truyền --input hoặc file nằm ở nhánh OneDrive khác (Desktop\csr\NYC_311.csv vs Máy tính\csr\...).   
+image_a33240.png
++ 1
+
+Sai định dạng ngày ở --start-date / --end-date: Nếu bạn có truyền tham số lọc ngày, _parse_cli_date sẽ ném ValueError (chỉ nhận %Y-%m-%d %H:%M, %Y-%m-%d, %m/%d/%Y).   
+analysis_oop.py
+
+Bản analysis_oop.py cũ chưa đồng bộ: Nếu file analysis_oop.py trong csr vẫn là bản cũ (hoặc đổi tên từ analytis_oop.py chưa lưu), hãy kiểm tra lại chữ ký load_data và resolve_input_csv.   
+analysis_oop.py
++ 2
+
+Bạn chụp thêm 2–3 dòng cuối của terminal (hoặc copy nguyên đoạn ...Error: ...) mình chỉ đúng chỗ sửa ngay.
+
+
+Convert to PDF
+Lỗi vẫn y hệt lần trước: FileNotFoundError: File not found: c:\Users\nguye\OneDrive\Máy tính\csr\NYC_311_Service_Requests.csv. Pass --input <path-to-csv>.   
+image_a339c0.png
+
+Nguyên nhân là khi bạn chạy file (hoặc bấm Run trong VS Code), args.input đang là None, nên resolve_input_csv() rơi xuống fallback mặc định NYC_311_Service_Requests.csv — trong khi file trong thư mục csr của bạn tên là NYC_311.csv.   
+image_a33240.png
++ 1
+
+Cách chạy hết lỗi ngay
+Mở Terminal/PowerShell đúng thư mục csr rồi chạy kèm --input:
+
+PowerShell
+Set-Location "c:\Users\nguye\OneDrive\Máy tính\csr"
+python .\analysis_plots.py --input ".\NYC_311.csv" --output-dir outputs
+Nếu bạn muốn bấm Run trong VS Code mà không cần gõ --input
+Mở analysis_oop.py và sửa DEFAULT_FILENAMES cho khớp file thực tế trong thư mục csr:   
+analysis_oop.py
++ 2
+
+Python
+DEFAULT_FILENAMES = (
+    "NYC_311.csv",
+    "nyc_311.csv",
+    "311_Service_Requests_from_2020_to_Present_20261219.csv",
+)
+Lưu lại, xóa thư mục __pycache__ nếu có, rồi chạy lại.   
+image_a33240.png
+
+
+Convert to PDF
+Sửa lại code
+
+Mình đã cập nhật lại hai file analysis_oop.py  và analysis_plots.py  để xử lý dứt điểm lỗi tìm file CSV và tham số CLI khi chạy trực tiếp trong VS Code.
+
+Biểu tượng PY
+analysis_oop
+ PY 
+Biểu tượng PY
+analysis_plots
+import os
+import sys
+import numpy as np
+import matplotlib.pyplot as plt
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from analysis_oop import ServiceReportManager, parse_cli_args
+
+
+def generate_plots(manager: ServiceReportManager, output_dir: str):
+    os.makedirs(output_dir, exist_ok=True)
+
+    top_c_items = manager.complaint_counts.most_common(5)
+    top_a_items = manager.agency_counts.most_common(5)
+    top_b_items = [
+        (k, v)
+        for k, v in manager.borough_counts.most_common()
+        if k.lower() != "unspecified"
+    ][:5] or manager.borough_counts.most_common(5)
+
+    arr_times = (
+        np.array(manager.valid_closure_hours, dtype=float)
+        if manager.valid_closure_hours
+        else np.array([], dtype=float)
+    )
+    cap_hours = 200.0
+    clipped_count = int(np.sum(arr_times > cap_hours)) if arr_times.size > 0 else 0
+
+    # 1. Top 5 Complaint Types
+    if top_c_items:
+        labels_c, vals_c = zip(*top_c_items)
+        plt.figure(figsize=(10, 5))
+        plt.barh(labels_c[::-1], vals_c[::-1], color="skyblue")
+        plt.title("Top 5 Complaint Types (Oct 27 - Oct 31, 2026)")
+        plt.xlabel("Number of Requests")
+        plt.xlim(0, max(vals_c) * 1.12)
+        plt.tight_layout()
+        plt.savefig(os.path.join(output_dir, "plot_top_complaints.png"), dpi=200)
+        plt.close()
+
+    # 2. Top 5 Responding Agencies
+    if top_a_items:
+        labels_a, vals_a = zip(*top_a_items)
+        plt.figure(figsize=(8, 5))
+        plt.bar(labels_a, vals_a, color="salmon")
+        plt.title("Top 5 Responding Agencies (Oct 27 - Oct 31, 2026)")
+        plt.ylabel("Number of Requests")
+        plt.xticks(rotation=15)
+        plt.tight_layout()
+        plt.savefig(os.path.join(output_dir, "plot_top_agencies.png"), dpi=200)
+        plt.close()
+
+    # 3. Closure Time Distribution (Histogram)
+    if arr_times.size > 0:
+        plt.figure(figsize=(9, 5))
+        plt.hist(
+            np.clip(arr_times, 0, cap_hours),
+            bins=30,
+            color="lightgreen",
+            edgecolor="black",
+        )
+        plt.title("Closure Time Distribution (Hours)")
+        plt.xlabel(
+            f"Hours (capped at {int(cap_hours)}h; {clipped_count} records > {int(cap_hours)}h)"
+        )
+        plt.ylabel("Number of Requests")
+        plt.tight_layout()
+        plt.savefig(os.path.join(output_dir, "plot_closure_time.png"), dpi=200)
+        plt.close()
+    else:
+        print("Warning: No valid closure hours; skipped plot_closure_time.png.")
+
+    # 4. Requests by Borough
+    if top_b_items:
+        labels_b, vals_b = zip(*top_b_items)
+        plt.figure(figsize=(8, 5))
+        plt.bar(labels_b, vals_b, color="mediumpurple")
+        plt.title("Requests by Borough (Oct 27 - Oct 31, 2026)")
+        plt.ylabel("Number of Requests")
+        plt.xticks(rotation=15)
+        plt.tight_layout()
+        plt.savefig(os.path.join(output_dir, "plot_by_borough.png"), dpi=200)
+        plt.close()
+
+    # 5. Daily Trend
+    if manager.daily_counts:
+        days_sorted = sorted(manager.daily_counts.keys())
+        vals_d = [manager.daily_counts[d] for d in days_sorted]
+        plt.figure(figsize=(9, 4.5))
+        plt.plot(days_sorted, vals_d, marker="o", color="#1d4ed8", linewidth=2)
+        plt.title("Daily Service Requests (Oct 27 - Oct 31, 2026)")
+        plt.xlabel("Date")
+        plt.ylabel("Number of Requests")
+        plt.grid(True, linestyle="--", alpha=0.4)
+        plt.tight_layout()
+        plt.savefig(os.path.join(output_dir, "plot_daily_trend.png"), dpi=200)
+        plt.close()
+
+    # Combined 2x2 overview figure
+    fig, axs = plt.subplots(2, 2, figsize=(14, 10))
+
+    if top_c_items:
+        labels_c, vals_c = zip(*top_c_items)
+        axs[0, 0].barh(labels_c[::-1], vals_c[::-1], color="skyblue")
+        axs[0, 0].set_title("Top 5 Complaint Types")
+        axs[0, 0].set_xlabel("Number of Requests")
+        axs[0, 0].set_xlim(0, max(vals_c) * 1.12)
+
+    if top_a_items:
+        labels_a, vals_a = zip(*top_a_items)
+        axs[0, 1].bar(labels_a, vals_a, color="salmon")
+        axs[0, 1].set_title("Top 5 Responding Agencies")
+        axs[0, 1].set_ylabel("Number of Requests")
+        axs[0, 1].tick_params(axis="x", rotation=15)
+
+    if arr_times.size > 0:
+        axs[1, 0].hist(
+            np.clip(arr_times, 0, cap_hours),
+            bins=30,
+            color="lightgreen",
+            edgecolor="black",
+        )
+        axs[1, 0].set_title("Closure Time Distribution (Hours)")
+        axs[1, 0].set_xlabel(
+            f"Hours (capped at {int(cap_hours)}h; >{int(cap_hours)}h: {clipped_count})"
+        )
+        axs[1, 0].set_ylabel("Number of Requests")
+    else:
+        axs[1, 0].text(0.5, 0.5, "No valid closure data", ha="center", va="center")
+        axs[1, 0].set_title("Closure Time Distribution (Hours)")
+
+    if top_b_items:
+        labels_b, vals_b = zip(*top_b_items)
+        axs[1, 1].bar(labels_b, vals_b, color="mediumpurple")
+        axs[1, 1].set_title("Requests by Borough")
+        axs[1, 1].set_ylabel("Number of Requests")
+        axs[1, 1].tick_params(axis="x", rotation=15)
+
+    plt.tight_layout(pad=2.5)
+    plt.savefig(os.path.join(output_dir, "nyc_311_analysis_plots.png"), dpi=200)
+    plt.close(fig)
+    print("\nSuccessfully saved plots to:", output_dir)
+
+
+def main():
+    args = parse_cli_args()
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    csv_file = ServiceReportManager.resolve_input_csv(script_dir, args.input)
+    out_dir = args.output_dir or os.path.join(script_dir, "outputs")
+
+    manager = ServiceReportManager(csv_file)
+    manager.load_data(
+        limit=args.limit,
+        complaint_filter=args.complaint_type,
+        agency_filter=args.agency,
+        start_date=args.start_date,
+        end_date=args.end_date,
+    )
+    manager.generate_quality_report()
+    manager.generate_analytics_summary()
+    manager.export_csvs(out_dir)
+    generate_plots(manager, out_dir)
+
+
+if __name__ == "__main__":
+    main()
+Những thay đổi chính
+Đưa NYC_311.csv lên đầu DEFAULT_FILENAMES và mở rộng resolve_input_csv() để quét cả thư mục script, thư mục làm việc hiện tại (cwd), Desktop và Downloads.
+
+Dùng parse_known_args() trong parse_cli_args() để tránh xung đột cờ khi chạy từ môi trường/extension của VS Code.
+
+Thêm sys.path.insert(0, _SCRIPT_DIR) ở đầu analysis_plots.py để import analysis_oop ổn định bất kể thư mục hiện tại.
+
+Cách chạy trên máy của bạn
+Ghi đè hai file trên vào thư mục csr (nơi đang có NYC_311.csv).   
+image_a33240.png
+
+Chạy trong PowerShell:
+
+PowerShell
+Set-Location "C:\Users\nguye\OneDrive\KHIEM - Personal\Desktop\csr"
+python .\analysis_plots.py --input ".\NYC_311.csv" --output-dir outputs
+(Nếu bạn vẫn đang mở thư mục theo nhánh Máy tính\csr thì thay đường dẫn ở Set-Location cho khớp.)   
+image_a3395d.png
++ 1
+
+
+Convert to PDF
+Những mục này cần bỏ vào ntn
+
+Để chạy ổn định, mở index.html không bị gãy ảnh và dễ nộp bài, bạn nên gom tất cả về một thư mục gốc dự án (ví dụ csr), thay vì để rải rác trên Desktop.   
+image_a34424.png
+
+Cấu trúc thư mục chuẩn nên sắp xếp
+Directory tree
+Cách xử lý từng mục trên Desktop
+Các file tài liệu & web (index.html, DATA_SOURCE.md, README.md, VERIFICATION.md, gitignore.txt): chuyển hết vào trong csr/. Đổi gitignore.txt thành .gitignore (và kiểm tra lại tên file bị cắt VERTIFICATI... thành VERIFICATION.md).   
+image_a34424.png
+
+outputs/: chuyển vào trong csr/outputs/ để đường dẫn <img src="outputs/..."> trong index.html hoạt động đúng.
+
+data/: chuyển vào trong csr/data/ (nếu trước đó bạn đã chạy ra outputs/ ở gốc csr thì giữ nguyên vị trí NYC_311.csv đang khớp với lần chạy đó để tránh lệch đường dẫn).
+
+City Service Request A... và data_prove...: đây có vẻ là thư mục dự án cũ hoặc bản sao lưu/tải về từ trước. Mở kiểm tra bên trong trước; nếu không có file mới hơn thì gom vào thư mục _archive (hoặc xóa bớt sau khi đối chiếu) để tránh nhầm khi chạy.   
+image_a34424.png
+
+Lệnh chuyển nhanh bằng PowerShell
+Chạy trong thư mục chứa các mục trên Desktop (điều chỉnh đường dẫn nếu Desktop của bạn nằm dưới OneDrive):
+
+PowerShell
+$root = "C:\Users\nguye\OneDrive\KHIEM - Personal\Desktop\csr"
+New-Item -ItemType Directory -Force -Path $root | Out-Null
+
+Move-Item .\index.html, .\README.md, .\DATA_SOURCE.md, .\VERIFICATION.md, .\outputs, .\data $root -Force
+if (Test-Path .\gitignore.txt) {
+    Move-Item .\gitignore.txt (Join-Path $root ".gitignore") -Force
+}
+Sau khi gom xong, mở thư mục csr bằng File → Open Folder trong VS Code rồi mới chạy script để cwd luôn đúng thư mục gốc.
+
+
+Convert to PDF
+city service gì đó với data_provenance ko bỏ gì vô à
+
+Hai thư mục đó không bỏ gì vào csr/ nữa — cách xử lý an toàn nhất là tách hẳn ra khỏi thư mục nộp bài:
+
+City Service Request A...: Nhiều khả năng là bản thư mục dự án cũ/tải về từ trước. Mở kiểm tra nhanh xem có file code hoặc ảnh nào mới hơn csr/ không; nếu không cần thì chuyển sang thư mục lưu trữ tạm (ví dụ _archive/).
+
+data_prove...: Nhìn biểu tượng có vẻ là bản xuất/tài liệu provenance cũ (đã có DATA_SOURCE.md và VERIFICATION.md thay thế). Cũng nên chuyển sang _archive/ thay vì nhét vào csr/ để tránh trùng lặp hoặc nộp nhầm phiên bản.
+
+
+image_a34424.png
+Nếu muốn giữ gọn trước khi nộp:
+
+Kiểm tra 2 thư mục đó có file nào sót không.
+
+Đưa cả 2 vào _archive/ (ngoài csr/).   
+image_a34424.png
+
+Chỉ giữ lại đúng bộ file sạch trong csr/ (analysis_oop.py, analysis_plots.py, index.html, README.md, DATA_SOURCE.md, VERIFICATION.md, .gitignore, data/, outputs/).   
+image_a34424.png
+
+
+Convert to PDF
+ok ko?
+
+Chưa thật sự ok — ảnh cho thấy đây là thư mục tên data_provenance.png (lúc nãy bị cắt thành data_prove...) chứa 1 ảnh bên trong là data_filter.png.   
+image_a34424.png
++ 1
+
+Hai điểm cần chỉnh để đẹp và chuẩn hơn
+Đặt tên cho đúng định dạng: Thư mục không nên có đuôi .png vì dễ gây nhầm là file ảnh. Đổi tên thư mục thành data_provenance (hoặc evidence / screenshots).
+
+Bỏ vào đúng chỗ (nếu cần nộp):
+
+Nếu README.md hoặc DATA_SOURCE.md có trỏ ảnh minh chứng bộ lọc nguồn, đưa data_filter.png vào csr/assets/ hoặc csr/docs/ (hoặc csr/data_provenance/data_filter.png) và cập nhật lại link tương đối cho khớp.
+
+Nếu chỉ là ảnh chụp tạm lúc tải dữ liệu, đưa ra ngoài _archive/ để thư mục csr/ gọn sạch.
+
+Lưu ý thêm từ thanh bên trái của ảnh
+Trong cây thư mục OneDrive hiện vẫn thấy City Service Reques..., csr, và outputs nằm rời nhau — khi đóng gói/nộp bài nhớ kiểm tra lại csr/ đã đủ file và đường dẫn ảnh chưa bị gãy.   
+image_a39a82.png
+
+
+Convert to PDF
+Ảnh cho thấy đây là thư mục City Service Request Analytics — khả năng cao là thư mục dự án/tên đề tài cũ hoặc bản sao lưu nằm trên Desktop song song với csr.   
+image_a34424.png
++ 2
+
+Cách xử lý gọn nhất
+Nếu bên trong trống hoặc chỉ chứa file cũ đã có trong csr: Chuyển thư mục này sang thư mục lưu trữ tạm (ví dụ _archive/) hoặc xóa sau khi đối chiếu để tránh nhầm repo khi nộp.
+
+Nếu bên trong có tài liệu/code/ảnh mới hơn csr: Mở kiểm tra nhanh rồi copy phần còn thiếu vào đúng chỗ trong csr, sau đó mới dọn thư mục này ra ngoài.
+
+Không nên lồng cả thư mục này vào bên trong csr/ vì dễ làm rối cấu trúc thư mục và trùng lặp file.
+
+Nếu bạn mở thư mục này ra và thấy có file tên lạ/quan trọng thì chụp lại danh sách bên trong, mình sẽ chỉ chính xác file nào nên giữ.
+
+
+Convert to PDF
+tạo file index.html mới
+
+Mình đã tạo file index.html mới  đồng bộ với toàn bộ số liệu đã kiểm chứng của lát cắt 5 ngày (27/10 – 31/10/2026, 57,417 bản ghi) và đường dẫn tương đối tới thư mục outputs/.   
+outputs/nyc_311_analysis_plots.png
++ 4
+
+Biểu tượng HTML
+index
+ HTML 
+Điểm chính trong index.html mới
+Thẻ KPI: Tổng yêu cầu (57,417), Closed (52,428), Open/Other (2,596 / 2,393), Median thời gian đóng (5.36h), và 53 bản ghi có thời gian đóng âm.   
+outputs/summary_report.md
+
+Nhúng biểu đồ từ outputs/: nyc_311_analysis_plots.png, plot_daily_trend.png, plot_top_complaints.png, plot_top_agencies.png, plot_by_borough.png, và plot_closure_time.png.   
+outputs/nyc_311_analysis_plots.png
++ 4
+
+Bảng đối chiếu: Top 5 loại khiếu nại, Top 5 cơ quan xử lý, phân bố theo quận, số lượng theo ngày và ghi chú kiểm chứng chất lượng dữ liệu.   
+outputs/summary_report.md
+
+Cách đặt và mở xem
+Đặt index.html cùng cấp với thư mục outputs/ trong csr/ (nếu trước đó bạn để index.html ở Desktop còn outputs/ ở trong csr/, hãy chuyển cả hai về cùng thư mục csr/ để ảnh không bị gãy).
+
+Mở trực tiếp bằng trình duyệt (hoặc chạy python -m http.server 8000 trong csr/ rồi mở http://localhost:8000).
+
+
+Convert to PDF
+dịch qua tiếng anh
+
+Đã dịch index.html sang tiếng Anh (index_en.html) , giữ nguyên toàn bộ số liệu, bảng biểu và đường dẫn ảnh trong outputs/.
+
+Biểu tượng HTML
+index_en
+ HTML 
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYC 311 Analytics Dashboard (Oct 27 – Oct 31, 2026)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .kpi .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi .value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .kpi .note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+    section {
+      margin-bottom: 32px;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .chart-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+    .chart-card .caption {
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .callout {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #fde68a;
+      font-size: 0.92rem;
+    }
+    .callout ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    code {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.86em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>NYC 311 Service Request Analytics</h1>
+        <p class="subtitle">5-day slice summary report (Oct 27, 2026 – Oct 31, 2026) · Source: <code>NYC_311.csv</code></p>
+      </div>
+      <div class="badge">57,417 records · 0 duplicate IDs · 0 malformed dates</div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Total Requests</div>
+        <div class="value">57,417</div>
+        <div class="note">44 columns · 5 consecutive days</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Closed</div>
+        <div class="value">52,428</div>
+        <div class="note">91.31% of total requests</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Open / Other</div>
+        <div class="value">2,596 / 2,393</div>
+        <div class="note">Open 4.52% · Other 4.17% · Missing 0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Median Closure Time</div>
+        <div class="value">5.36h</div>
+        <div class="note">Mean 81.31h · P90 239.88h</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Anomalous Closure Durations</div>
+        <div class="value">53</div>
+        <div class="note">Negative closure duration (~0.10%)</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Chart Overview (<code>outputs/</code>)</h2>
+      <div class="chart-card" style="margin-bottom: 18px;">
+        <img src="outputs/nyc_311_analysis_plots.png" alt="NYC 311 2x2 Overview" />
+        <div class="caption"><strong>nyc_311_analysis_plots.png</strong> — 2×2 summary panel: Top 5 complaint types, Top 5 agencies, closure time distribution (capped at 200h), and borough breakdown.</div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <img src="outputs/plot_daily_trend.png" alt="Daily Trend" />
+          <div class="caption"><strong>plot_daily_trend.png</strong> — Daily newly created requests (Oct 27 – Oct 31, 2026).</div>
+        </div>
+        <div class="chart-card">
+          <img src="outputs/plot_top_complaints.png" alt="Top 5 Complaint Types" />
+          <div class="caption"><strong>plot_top_complaints.png</strong> — 5 most common complaint types (45.34% of total).</div>
+        </div>
+        <div class="chart-card">
+          <img src="outputs/plot_top_agencies.png" alt="Top 5 Responding Agencies" />
+          <div class="caption"><strong>plot_top_agencies.png</strong> — 5 agencies receiving the most requests (88.26% of total).</div>
+        </div>
+        <div class="chart-card">
+          <img src="outputs/plot_by_borough.png" alt="Requests by Borough" />
+          <div class="caption"><strong>plot_by_borough.png</strong> — Request volume comparison across NYC boroughs.</div>
+        </div>
+        <div class="chart-card">
+          <img src="outputs/plot_closure_time.png" alt="Closure Time Distribution" />
+          <div class="caption"><strong>plot_closure_time.png</strong> — Closure time histogram (capped at 200h; 6,415 records &gt; 200h).</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Top 5 Complaint Types</h2>
+        <table>
+          <thead><tr><th>Complaint Type</th><th class="num">Count</th><th class="num">Share</th></tr></thead>
+          <tbody>
+            <tr><td>Illegal Parking</td><td class="num">10,317</td><td class="num">18.0%</td></tr>
+            <tr><td>Noise - Residential</td><td class="num">6,057</td><td class="num">10.5%</td></tr>
+            <tr><td>HEAT/HOT WATER</td><td class="num">4,188</td><td class="num">7.3%</td></tr>
+            <tr><td>Blocked Driveway</td><td class="num">2,960</td><td class="num">5.2%</td></tr>
+            <tr><td>Noise - Street/Sidewalk</td><td class="num">2,513</td><td class="num">4.4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Top 5 Responding Agencies</h2>
+        <table>
+          <thead><tr><th>Agency</th><th class="num">Count</th><th class="num">Share</th></tr></thead>
+          <tbody>
+            <tr><td>NYPD</td><td class="num">26,491</td><td class="num">46.1%</td></tr>
+            <tr><td>HPD</td><td class="num">12,852</td><td class="num">22.4%</td></tr>
+            <tr><td>DSNY</td><td class="num">4,662</td><td class="num">8.1%</td></tr>
+            <tr><td>DOT</td><td class="num">3,613</td><td class="num">6.3%</td></tr>
+            <tr><td>DEP</td><td class="num">3,058</td><td class="num">5.3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Requests by Borough</h2>
+        <table>
+          <thead><tr><th>Borough</th><th class="num">Count</th><th class="num">Share</th></tr></thead>
+          <tbody>
+            <tr><td>BROOKLYN</td><td class="num">18,774</td><td class="num">32.7%</td></tr>
+            <tr><td>QUEENS</td><td class="num">12,992</td><td class="num">22.6%</td></tr>
+            <tr><td>MANHATTAN</td><td class="num">12,969</td><td class="num">22.6%</td></tr>
+            <tr><td>BRONX</td><td class="num">10,466</td><td class="num">18.2%</td></tr>
+            <tr><td>STATEN ISLAND</td><td class="num">2,161</td><td class="num">3.8%</td></tr>
+            <tr><td>Unspecified</td><td class="num">55</td><td class="num">0.1%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Daily Request Counts</h2>
+        <table>
+          <thead><tr><th>Date</th><th class="num">Requests</th></tr></thead>
+          <tbody>
+            <tr><td>2026-10-27</td><td class="num">11,734</td></tr>
+            <tr><td>2026-10-28</td><td class="num">11,834</td></tr>
+            <tr><td>2026-10-29</td><td class="num">11,448</td></tr>
+            <tr><td>2026-10-30</td><td class="num">11,412</td></tr>
+            <tr><td>2026-10-31</td><td class="num">10,989</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="callout">
+      <strong>Verification &amp; Data Quality Notes</strong>
+      <ul>
+        <li>Status cross-check: <code>52,428 + 2,596 + 0 + 2,393 = 57,417</code> (100% match).</li>
+        <li>Closure time stats (52,873 valid pairs): Min <code>0.00h</code>, Median <code>5.36h</code>, Mean <code>81.31h</code>, Std <code>180.51h</code>, P90 <code>239.88h</code>, Max <code>1,231.07h</code>.</li>
+        <li>53 records with negative closure durations are logged in <code>outputs/data_quality_issues.csv</code> and excluded from valid statistics.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Pipeline: <code>analysis_oop.py</code> · <code>analysis_plots.py</code></span>
+      <span>Artifacts: <code>outputs/summary_metrics.csv</code> · <code>outputs/summary_report.md</code></span>
+    </footer>
+  </div>
+</body>
+</html>
+```[cite: 6, 7, 8, 9, 10, 11, 12, 23]
+
+Convert to PDF
+tạo index.html đồng bộ với mấy cái này
+
+Mình đã tạo lại index.html  để đồng bộ với bố cục thư mục hiện tại trên Desktop của bạn (City Service Request Analytics, csr, data, outputs, và data_provenance.png).   
+image_a39a82.png
++ 1
+
+Biểu tượng HTML
+index
+ HTML 
+Điểm đồng bộ chính
+Đường dẫn biểu đồ tự động fallback: Ưu tiên outputs/<tên_ảnh>.png (đúng khi index.html nằm cùng cấp với outputs/ trên Desktop), nếu không thấy sẽ tự thử csr/outputs/<tên_ảnh>.png rồi ../outputs/<tên_ảnh>.png.   
+outputs/nyc_311_analysis_plots.png
++ 4
+
+Mục minh chứng nguồn (Provenance): Nhúng data_provenance.png/data_filter.png (kèm fallback sang data_provenance/data_filter.png nếu bạn đổi tên thư mục).   
+image_a39a82.png
++ 1
+
+Đối chiếu tài nguyên dự án: Liệt kê rõ csr/analysis_oop.py, csr/analysis_plots.py, data/NYC_311.csv, các file xuất trong outputs/, và City Service Request Analytics/.   
+analysis_oop.py
++ 4
+
+Cách dùng
+Đặt index.html ở thư mục chứa 5 mục trên (Desktop) để mở đủ cả biểu đồ lẫn ảnh provenance; nếu sau này bạn gom hết vào trong csr/, file vẫn có thể dò ngược tới ../outputs/ cho các ảnh biểu đồ.   
+outputs/nyc_311_analysis_plots.png
++ 4
+
+
+Convert to PDF
+Tạo giống như này nhưng đổi số liệu nha
+
+Đã tạo lại index.html  giữ nguyên layout sáng, tối giản và cấu trúc 3 phần của mẫu gốc, nhưng cập nhật toàn bộ số liệu và đường dẫn theo lát cắt 5 ngày (27/10 – 31/10/2026).   
+outputs/summary_report.md
++ 1
+
+Biểu tượng HTML
+index
+ HTML 
+Những gì đã cập nhật
+KPI cards: 57,417 tổng bản ghi, 52,428 Closed, 2,596 Open, 2,393 Other, Median 5.36h, P90 239.88h.   
+outputs/summary_report.md
++ 1
+
+Biểu đồ: Trỏ tới outputs/plot_top_complaints.png, outputs/plot_top_agencies.png, outputs/plot_closure_time.png, outputs/plot_by_borough.png (kèm onerror fallback về cùng thư mục nếu bạn đặt index.html bên trong outputs/).   
+outputs/plot_by_borough.png
++ 4
+
+Mục 3 (Data Quality, Validation & Artifacts): 0 trùng ID, 0 lỗi timestamp, 53 closure âm, 52,873 cặp hợp lệ (Mean 81.31h, Median 5.36h, Std 180.51h, P90 239.88h, Min 0.00h, Max 1,231.07h) và liên kết tới các file xuất trong outputs/.   
+outputs/summary_report.md
++ 1
+
+HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,7 +892,7 @@
   <div class="container">
     <header>
       <h1>6. City Service Request Analytics</h1>
-      <p class="subtitle">Offline analytics summary dashboard for NYC 311 Service Requests (Python, NumPy, Matplotlib).</p>
+      <p class="subtitle">Offline analytics summary dashboard for NYC 311 Service Requests (Oct 27 – Oct 31, 2026 · Python, NumPy, Matplotlib).</p>
     </header>
 
     <section>
@@ -96,27 +900,27 @@
       <div class="kpis">
         <div class="kpi">
           <div class="label">Total Records Scanned</div>
-          <div class="value">347,438</div>
+          <div class="value">57,417</div>
         </div>
         <div class="kpi">
           <div class="label">Closed Requests</div>
-          <div class="value">310,776</div>
+          <div class="value">52,428</div>
         </div>
         <div class="kpi">
           <div class="label">Open Requests</div>
-          <div class="value">19,273</div>
+          <div class="value">2,596</div>
         </div>
         <div class="kpi">
           <div class="label">Other Statuses</div>
-          <div class="value">17,389</div>
+          <div class="value">2,393</div>
         </div>
         <div class="kpi">
           <div class="label">Closure Median Time</div>
-          <div class="value">5.44h</div>
+          <div class="value">5.36h</div>
         </div>
         <div class="kpi">
           <div class="label">Closure P90 Time</div>
-          <div class="value">217.78h</div>
+          <div class="value">239.88h</div>
         </div>
       </div>
     </section>
@@ -125,20 +929,20 @@
       <h2>2. Visual Analytics</h2>
       <div class="charts-grid">
         <div class="chart-card">
-          <img src="plot_top_complaints.png" alt="Top 5 Complaint Types" />
-          <p class="chart-caption">Top 5 Complaint Types (<code>plot_top_complaints.png</code>)</p>
+          <img src="outputs/plot_top_complaints.png" alt="Top 5 Complaint Types" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='plot_top_complaints.png';}" />
+          <p class="chart-caption">Top 5 Complaint Types (<code>outputs/plot_top_complaints.png</code>)</p>
         </div>
         <div class="chart-card">
-          <img src="plot_top_agencies.png" alt="Top 5 Responding Agencies" />
-          <p class="chart-caption">Top 5 Responding Agencies (<code>plot_top_agencies.png</code>)</p>
+          <img src="outputs/plot_top_agencies.png" alt="Top 5 Responding Agencies" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='plot_top_agencies.png';}" />
+          <p class="chart-caption">Top 5 Responding Agencies (<code>outputs/plot_top_agencies.png</code>)</p>
         </div>
         <div class="chart-card">
-          <img src="plot_closure_time.png" alt="Closure Time Distribution" />
-          <p class="chart-caption">Closure Time Distribution (<code>plot_closure_time.png</code>)</p>
+          <img src="outputs/plot_closure_time.png" alt="Closure Time Distribution" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='plot_closure_time.png';}" />
+          <p class="chart-caption">Closure Time Distribution (<code>outputs/plot_closure_time.png</code>)</p>
         </div>
         <div class="chart-card">
-          <img src="plot_by_borough.png" alt="Requests by Borough" />
-          <p class="chart-caption">Requests by Borough (<code>plot_by_borough.png</code>)</p>
+          <img src="outputs/plot_by_borough.png" alt="Requests by Borough" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='plot_by_borough.png';}" />
+          <p class="chart-caption">Requests by Borough (<code>outputs/plot_by_borough.png</code>)</p>
         </div>
       </div>
     </section>
@@ -146,10 +950,439 @@
     <section>
       <h2>3. Data Quality, Validation &amp; Artifacts</h2>
       <ul>
-        <li><strong>Duplicate IDs:</strong> 0 · <strong>Malformed timestamps:</strong> 0 · <strong>Negative closure durations:</strong> 313 (isolated from valid closure statistics).</li>
-        <li><strong>Status Breakdown:</strong> Closed (310,776), Open (19,273), In Progress (15,955), Assigned (1,289), Pending (119), Unspecified (26) · Cross-check: 347,438 == 347,438.</li>
-        <li><strong>Closure Time Stats (315,015 valid pairs):</strong> Mean 65.16h · Median 5.44h · P90 217.78h · Min 0.00h · Max 1,064.52h.</li>
-        <li><strong>Exported CSVs:</strong> <code>summary_metrics.csv</code> and <code>data_quality_issues.csv</code>.</li>
+        <li><strong>Duplicate IDs:</strong> 0 · <strong>Malformed timestamps:</strong> 0 · <strong>Negative closure durations:</strong> 53 (isolated from valid closure statistics).</li>
+        <li><strong>Status Breakdown:</strong> Closed (52,428), Open (2,596), Missing (0), Other (2,393) · Cross-check: 57,417 == 57,417.</li>
+        <li><strong>Closure Time Stats (52,873 valid pairs):</strong> Mean 81.31h · Median 5.36h · Std 180.51h · P90 239.88h · Min 0.00h · Max 1,231.07h.</li>
+        <li><strong>Exported CSVs &amp; Report:</strong> <code>outputs/summary_metrics.csv</code>, <code>outputs/data_quality_issues.csv</code>, and <code>outputs/summary_report.md</code>.</li>
+        <li><strong>Documentation:</strong> <a href="README.md">README.md</a>, <a href="DATA_SOURCE.md">DATA_SOURCE.md</a>, and <a href="VERIFICATION.md">VERIFICATION.md</a>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
+
+Convert to PDF
+đổi index.html hình ảnh nữa
+
+Đã cập nhật index.html  giữ nguyên giao diện sáng của bản mẫu, đồng thời đổi và bổ sung đầy đủ ảnh biểu đồ từ bộ xuất hiện tại.
+
+Biểu tượng HTML
+index
+ HTML 
+Điểm cập nhật chính
+Thêm đủ 6 ảnh: plot_top_complaints.png, plot_top_agencies.png, plot_closure_time.png, plot_by_borough.png, plot_daily_trend.png, và nyc_311_analysis_plots.png.
+
+Tự động dò đường dẫn qua data-candidates (outputs/..., csr/outputs/..., ../outputs/..., và tên file trực tiếp) để không bị gãy ảnh dù bạn mở từ Desktop hay bên trong csr/.
+
+Giữ nguyên số liệu lát cắt 5 ngày (57,417 bản ghi, 52,428 Closed, 2,596 Open, 2,393 Other, Median 5.36h, P90 239.88h, 53 negative closure) và ghi chú data_provenance.png/data_filter.png.
+
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. City Service Request Analytics - Offline Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --accent: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --border: #e5e7eb;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    header, section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .subtitle { margin: 0; color: var(--muted); }
+    h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafafa;
+    }
+    .kpi .label { font-size: 0.85rem; color: var(--muted); }
+    .kpi .value { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+    .chart-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .chart-caption {
+      margin: 8px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>6. City Service Request Analytics</h1>
+      <p class="subtitle">Offline analytics summary dashboard for NYC 311 Service Requests (Oct 27 – Oct 31, 2026 · Python, NumPy, Matplotlib).</p>
+    </header>
+
+    <section>
+      <h2>1. Key Metrics Overview</h2>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Total Records Scanned</div>
+          <div class="value">57,417</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Closed Requests</div>
+          <div class="value">52,428</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Open Requests</div>
+          <div class="value">2,596</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Other Statuses</div>
+          <div class="value">2,393</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Closure Median Time</div>
+          <div class="value">5.36h</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Closure P90 Time</div>
+          <div class="value">239.88h</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Visual Analytics</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <img
+            src="outputs/plot_top_complaints.png"
+            alt="Top 5 Complaint Types"
+            data-candidates='["outputs/plot_top_complaints.png","csr/outputs/plot_top_complaints.png","../outputs/plot_top_complaints.png","plot_top_complaints.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Top 5 Complaint Types (<code>plot_top_complaints.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_top_agencies.png"
+            alt="Top 5 Responding Agencies"
+            data-candidates='["outputs/plot_top_agencies.png","csr/outputs/plot_top_agencies.png","../outputs/plot_top_agencies.png","plot_top_agencies.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Top 5 Responding Agencies (<code>plot_top_agencies.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_closure_time.png"
+            alt="Closure Time Distribution"
+            data-candidates='["outputs/plot_closure_time.png","csr/outputs/plot_closure_time.png","../outputs/plot_closure_time.png","plot_closure_time.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Closure Time Distribution (<code>plot_closure_time.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_by_borough.png"
+            alt="Requests by Borough"
+            data-candidates='["outputs/plot_by_borough.png","csr/outputs/plot_by_borough.png","../outputs/plot_by_borough.png","plot_by_borough.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Requests by Borough (<code>plot_by_borough.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_daily_trend.png"
+            alt="Daily Service Requests Trend"
+            data-candidates='["outputs/plot_daily_trend.png","csr/outputs/plot_daily_trend.png","../outputs/plot_daily_trend.png","plot_daily_trend.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Daily Service Requests Trend (<code>plot_daily_trend.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/nyc_311_analysis_plots.png"
+            alt="Combined 2x2 Overview"
+            data-candidates='["outputs/nyc_311_analysis_plots.png","csr/outputs/nyc_311_analysis_plots.png","../outputs/nyc_311_analysis_plots.png","nyc_311_analysis_plots.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Combined 2×2 Overview (<code>nyc_311_analysis_plots.png</code>)</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Data Quality, Validation &amp; Artifacts</h2>
+      <ul>
+        <li><strong>Duplicate IDs:</strong> 0 · <strong>Malformed timestamps:</strong> 0 · <strong>Negative closure durations:</strong> 53 (isolated from valid closure statistics).</li>
+        <li><strong>Status Breakdown:</strong> Closed (52,428), Open (2,596), Missing (0), Other (2,393) · Cross-check: 57,417 == 57,417.</li>
+        <li><strong>Closure Time Stats (52,873 valid pairs):</strong> Mean 81.31h · Median 5.36h · Std 180.51h · P90 239.88h · Min 0.00h · Max 1,231.07h.</li>
+        <li><strong>Exported CSVs &amp; Report:</strong> <code>outputs/summary_metrics.csv</code>, <code>outputs/data_quality_issues.csv</code>, and <code>outputs/summary_report.md</code>.</li>
+        <li><strong>Data Provenance:</strong> <code>data_provenance.png/data_filter.png</code>.</li>
+        <li><strong>Documentation:</strong> <a href="README.md">README.md</a>, <a href="DATA_SOURCE.md">DATA_SOURCE.md</a>, and <a href="VERIFICATION.md">VERIFICATION.md</a>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
+
+Convert to PDF
+
+Đã đạt đến hạn mức. Đặt lại vào 21:02
+Đã đạt đến hạn mức · Đặt lại vào 21:02
+Xem mức sử dụng
+Nâng cấp
+
+
+
+
+
+Gemini là một AI và có thể mắc sai sót.
+
+Convert chat to PDF
+Convert chat to PDF
+Open this chat in Acrobat
+Đã xử lý và phân tích bằng mã
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. City Service Request Analytics - Offline Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --accent: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --border: #e5e7eb;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    header, section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .subtitle { margin: 0; color: var(--muted); }
+    h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafafa;
+    }
+    .kpi .label { font-size: 0.85rem; color: var(--muted); }
+    .kpi .value { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+    .chart-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .chart-caption {
+      margin: 8px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>6. City Service Request Analytics</h1>
+      <p class="subtitle">Offline analytics summary dashboard for NYC 311 Service Requests (Oct 27 – Oct 31, 2026 · Python, NumPy, Matplotlib).</p>
+    </header>
+
+    <section>
+      <h2>1. Key Metrics Overview</h2>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Total Records Scanned</div>
+          <div class="value">57,417</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Closed Requests</div>
+          <div class="value">52,428</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Open Requests</div>
+          <div class="value">2,596</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Other Statuses</div>
+          <div class="value">2,393</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Closure Median Time</div>
+          <div class="value">5.36h</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Closure P90 Time</div>
+          <div class="value">239.88h</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Visual Analytics</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <img
+            src="outputs/plot_top_complaints.png"
+            alt="Top 5 Complaint Types"
+            data-candidates='["outputs/plot_top_complaints.png","csr/outputs/plot_top_complaints.png","../outputs/plot_top_complaints.png","plot_top_complaints.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Top 5 Complaint Types (<code>plot_top_complaints.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_top_agencies.png"
+            alt="Top 5 Responding Agencies"
+            data-candidates='["outputs/plot_top_agencies.png","csr/outputs/plot_top_agencies.png","../outputs/plot_top_agencies.png","plot_top_agencies.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Top 5 Responding Agencies (<code>plot_top_agencies.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_closure_time.png"
+            alt="Closure Time Distribution"
+            data-candidates='["outputs/plot_closure_time.png","csr/outputs/plot_closure_time.png","../outputs/plot_closure_time.png","plot_closure_time.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Closure Time Distribution (<code>plot_closure_time.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_by_borough.png"
+            alt="Requests by Borough"
+            data-candidates='["outputs/plot_by_borough.png","csr/outputs/plot_by_borough.png","../outputs/plot_by_borough.png","plot_by_borough.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Requests by Borough (<code>plot_by_borough.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/plot_daily_trend.png"
+            alt="Daily Service Requests Trend"
+            data-candidates='["outputs/plot_daily_trend.png","csr/outputs/plot_daily_trend.png","../outputs/plot_daily_trend.png","plot_daily_trend.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Daily Service Requests Trend (<code>plot_daily_trend.png</code>)</p>
+        </div>
+        <div class="chart-card">
+          <img
+            src="outputs/nyc_311_analysis_plots.png"
+            alt="Combined 2x2 Overview"
+            data-candidates='["outputs/nyc_311_analysis_plots.png","csr/outputs/nyc_311_analysis_plots.png","../outputs/nyc_311_analysis_plots.png","nyc_311_analysis_plots.png"]'
+            onerror="if(!this.dataset.idx){this.dataset.idx=0;}const c=JSON.parse(this.dataset.candidates);this.dataset.idx++;if(this.dataset.idx<c.length){this.src=c[this.dataset.idx];}"
+          />
+          <p class="chart-caption">Combined 2×2 Overview (<code>nyc_311_analysis_plots.png</code>)</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Data Quality, Validation &amp; Artifacts</h2>
+      <ul>
+        <li><strong>Duplicate IDs:</strong> 0 · <strong>Malformed timestamps:</strong> 0 · <strong>Negative closure durations:</strong> 53 (isolated from valid closure statistics).</li>
+        <li><strong>Status Breakdown:</strong> Closed (52,428), Open (2,596), Missing (0), Other (2,393) · Cross-check: 57,417 == 57,417.</li>
+        <li><strong>Closure Time Stats (52,873 valid pairs):</strong> Mean 81.31h · Median 5.36h · Std 180.51h · P90 239.88h · Min 0.00h · Max 1,231.07h.</li>
+        <li><strong>Exported CSVs &amp; Report:</strong> <code>outputs/summary_metrics.csv</code>, <code>outputs/data_quality_issues.csv</code>, and <code>outputs/summary_report.md</code>.</li>
+        <li><strong>Data Provenance:</strong> <code>data_provenance.png/data_filter.png</code>.</li>
         <li><strong>Documentation:</strong> <a href="README.md">README.md</a>, <a href="DATA_SOURCE.md">DATA_SOURCE.md</a>, and <a href="VERIFICATION.md">VERIFICATION.md</a>.</li>
       </ul>
     </section>
